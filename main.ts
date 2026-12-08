@@ -27,6 +27,31 @@ cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
+// ---- Senja Pinball: pre-flight summary, written for this entry ----
+// Before the dossier is built, count what is being handed in and print one
+// line naming the game, the game entries and the screenshots, so a local run
+// shows the shape of the entry at a glance. This only reads the input tree:
+// it never changes the files copied above or the dossier written below.
+
+function countTreeEntries(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    total += 1;
+    if (entry.isDirectory()) total += countTreeEntries(join(dir, entry.name));
+  }
+  return total;
+}
+
+function senjaPreflight(): void {
+  const gameCount = countTreeEntries(join(here, 'game'));
+  const shotNames = existsSync(join(here, 'screenshots'))
+    ? readdirSync(join(here, 'screenshots')).filter((name) => !name.startsWith('.'))
+    : [];
+  console.log(`Senja Pinball — Dusk Arcade: handing in ${gameCount} game entries and ${shotNames.length} screenshots (${shotNames.join(', ')}).`);
+}
+
+senjaPreflight();
+
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
